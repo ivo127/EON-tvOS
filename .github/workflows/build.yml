@@ -2,7 +2,7 @@ name: Build
 
 on:
   push:
-    branches: [main]
+    branches: [main, macos26-fast]
   pull_request:
   workflow_dispatch:
     inputs:
@@ -12,10 +12,9 @@ on:
 
 jobs:
   build:
-    # The SDK binary and the app need Xcode 27.1; the macos-26 images stop at Xcode 26.
-    runs-on: xcode-27
+    runs-on: macos-26
     env:
-      DEVELOPER_DIR: /Applications/Xcode_27.1.app/Contents/Developer
+      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
     steps:
       - uses: actions/checkout@v4
 

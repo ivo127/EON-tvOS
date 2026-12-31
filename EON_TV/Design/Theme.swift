@@ -116,7 +116,9 @@ extension EnvironmentValues {
   /// has Reduce Motion on. Ambient animation, shimmer and heavy blur step aside in either case.
   var prefersCalmInterface: Bool {
     if accessibilityReduceMotion { return true }
+    #if compiler(>=6.4)
     if #available(tvOS 27, *) { return systemPrefersReducedResourceUsage }
+    #endif
     return false
   }
 }

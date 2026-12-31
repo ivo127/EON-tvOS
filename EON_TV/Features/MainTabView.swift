@@ -60,6 +60,7 @@ struct MainTabView: View {
   /// household's package below them.
   @ViewBuilder
   private func sidebarChrome(_ tabs: some View) -> some View {
+    #if compiler(>=6.4)
     if #available(tvOS 27, *) {
       tabs
         .tabViewSidebarHeader {
@@ -92,5 +93,8 @@ struct MainTabView: View {
     } else {
       tabs
     }
+    #else
+    tabs
+    #endif
   }
 }
