@@ -4,5 +4,6 @@
 EON_BRAND = vivacom
 // Language the platform names categories in when the Apple TV is set to it (otherwise English).
 EON_LANGUAGE = bg
-// Code sign-in needs a Smart TV client issued for this brand; only Vivacom's is known.
-EON_CODE_SIGN_IN = YES
+// Vivacom, Bulgaria uses Vivacom ID (login.vivacom.bg OIDC + PKCE) via the Password form.
+// Smart TV device-code sign-in requires Vivacom's unpublished Smart TV OAuth client.
+EON_CODE_SIGN_IN = NO

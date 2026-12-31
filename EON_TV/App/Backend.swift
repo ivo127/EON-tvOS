@@ -77,18 +77,45 @@ enum BackendFactory {
 
     // Auth must run before the cache on the way out (bearer token) and before it on the way
     // back (401 → refresh → retry) so only the final, authorised payload is ever cached.
-    client.addInterceptor(interceptor: AuthInterceptor(tokenStore: tokenStore, loginService: loginService))
+    let useVivacomOIDC = brand.identifier == "vivacom" && !Secrets.smartTVClientID.isEmpty
+    let vivacomOIDC: VivacomOIDCClient? = useVivacomOIDC
+      ? VivacomOIDCClient(
+          baseURL: baseURL,
+          clientID: Secrets.smartTVClientID,
+          clientSecret: Secrets.smartTVClientSecret,
+          tokenStore: tokenStore,
+          deviceStore: deviceStore
+        )
+      : nil
+
+    if let vivacomOIDC {
+      client.addInterceptor(interceptor: VivacomAuthInterceptor(tokenStore: tokenStore, oidc: vivacomOIDC))
+    } else {
+      client.addInterceptor(interceptor: AuthInterceptor(tokenStore: tokenStore, loginService: loginService))
+    }
     client.addInterceptor(interceptor: CacheInterceptor())
 
-    return Backend(
-      auth: AuthRepositoryImpl(
+    let baseAuth = AuthRepositoryImpl(
+      loginService: loginService,
+      deviceService: deviceService,
+      configService: configService,
+      tokenStore: tokenStore,
+      deviceStore: deviceStore,
+      profile: DeviceProfile.appleTV
+    )
+    let authRepository: AuthRepository = if let vivacomOIDC {
+      VivacomAuthRepository(
+        fallback: baseAuth,
         loginService: loginService,
-        deviceService: deviceService,
-        configService: configService,
-        tokenStore: tokenStore,
         deviceStore: deviceStore,
-        profile: DeviceProfile.appleTV
-      ),
+        oidc: vivacomOIDC
+      )
+    } else {
+      baseAuth
+    }
+
+    return Backend(
+      auth: authRepository,
       channels: ChannelsRepositoryImpl(channelsService: channelsService),
       epg: EpgRepositoryImpl(epgService: epgService, streamingService: streamingService),
       streaming: StreamingRepositoryImpl(streamingService: streamingService, tokenStore: tokenStore, deviceStore: deviceStore),
