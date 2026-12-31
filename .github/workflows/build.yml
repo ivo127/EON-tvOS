@@ -2,7 +2,7 @@ name: Build
 
 on:
   push:
-    branches: [main, macos26-fast]
+    branches: [main, macos26-fast, macos26-intel]
   pull_request:
   workflow_dispatch:
     inputs:
@@ -12,7 +12,7 @@ on:
 
 jobs:
   build:
-    runs-on: macos-26
+    runs-on: macos-26-intel
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
     steps:
